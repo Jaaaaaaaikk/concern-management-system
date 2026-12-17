@@ -222,6 +222,7 @@ export async function sendConcernLateEmail({
 
   const signInUrl = getSignInUrl()
   const safePriority = String(priority || 'medium').toUpperCase()
+  const submittedAt = formatSubmittedAt(createdAt)
   const subject = `[Late Concern] ${concernNumber}: no response within 30 minutes`
   const text = [
     `The concern assigned to ${organizationName} has exceeded the 30-minute initial-response target.`,
@@ -229,7 +230,7 @@ export async function sendConcernLateEmail({
     `Concern: ${concernNumber}`,
     `Title: ${title}`,
     `Priority: ${safePriority}`,
-    `Submitted: ${createdAt || 'Not available'}`,
+    `Submitted: ${submittedAt}`,
     '',
     'Description:',
     description,
@@ -253,7 +254,7 @@ export async function sendConcernLateEmail({
             <tr><td width="36%" style="width:36%;padding:10px 0;border-bottom:1px solid #eaecf0;color:#667085;font-size:13px;">Concern number</td><td style="padding:10px 0;border-bottom:1px solid #eaecf0;font-weight:bold;word-wrap:break-word;">${escapeHtml(concernNumber)}</td></tr>
             <tr><td width="36%" style="width:36%;padding:10px 0;border-bottom:1px solid #eaecf0;color:#667085;font-size:13px;">Title</td><td style="padding:10px 0;border-bottom:1px solid #eaecf0;font-weight:600;word-wrap:break-word;">${escapeHtml(title)}</td></tr>
             <tr><td width="36%" style="width:36%;padding:10px 0;border-bottom:1px solid #eaecf0;color:#667085;font-size:13px;">Priority</td><td style="padding:10px 0;border-bottom:1px solid #eaecf0;color:#b42318;font-weight:bold;">${escapeHtml(safePriority)}</td></tr>
-            <tr><td width="36%" style="width:36%;padding:10px 0;color:#667085;font-size:13px;">Submitted</td><td style="padding:10px 0;word-wrap:break-word;">${escapeHtml(createdAt || 'Not available')}</td></tr>
+            <tr><td width="36%" style="width:36%;padding:10px 0;color:#667085;font-size:13px;">Submitted</td><td style="padding:10px 0;word-wrap:break-word;">${escapeHtml(submittedAt)}</td></tr>
           </table>
           <h2 style="margin:22px 0 8px;font-size:15px;">Description</h2>
           <div style="padding:14px;background:#f8fafc;border:1px solid #eaecf0;font-size:14px;line-height:1.65;white-space:pre-line;word-wrap:break-word;">${escapeHtml(description)}</div>
@@ -275,6 +276,34 @@ export async function sendConcernLateEmail({
     headers: { 'Auto-Submitted': 'auto-generated' }
   })
   return true
+}
+
+function formatSubmittedAt(value) {
+  if (!value) return 'Not available'
+
+  if (typeof value === 'string') {
+    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/)
+    if (match) {
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+      const hour24 = Number(match[4])
+      const hour12 = hour24 % 12 || 12
+      const period = hour24 >= 12 ? 'PM' : 'AM'
+      return `${months[Number(match[2]) - 1]} ${Number(match[3])}, ${match[1]}, ${hour12}:${match[5]} ${period} PHT`
+    }
+  }
+
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return 'Not available'
+
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Asia/Manila',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true
+  }).format(date) + ' PHT'
 }
 
 async function getLogoAttachment() {
