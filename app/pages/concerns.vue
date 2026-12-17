@@ -147,7 +147,7 @@ const currentTime = ref(
     new Date()
 )
 
-const RESPONSE_ATTENTION_HOURS = 4
+const RESPONSE_ATTENTION_MINUTES = 30
 
 let durationTimer = null
 
@@ -440,8 +440,7 @@ function responseAttentionState(concern) {
     if (
         !concern ||
         concern.deleted_at ||
-        trashView.value ||
-        concern.status !== 'pending'
+        trashView.value
     ) {
         return ''
     }
@@ -462,7 +461,7 @@ function responseAttentionState(concern) {
         return ''
     }
 
-    const responseDeadline = createdAt.getTime() + RESPONSE_ATTENTION_HOURS * 60 * 60 * 1000
+    const responseDeadline = createdAt.getTime() + RESPONSE_ATTENTION_MINUTES * 60 * 1000
     const handlerResponses = [
         parseDate(concern.first_handler_status_response_at),
         parseDate(concern.first_handler_comment_response_at)
@@ -476,7 +475,7 @@ function responseAttentionState(concern) {
         return firstResponseAt > responseDeadline ? 'late' : ''
     }
 
-    return currentTime.value.getTime() > responseDeadline
+    return concern.status === 'pending' && currentTime.value.getTime() > responseDeadline
         ? 'overdue'
         : ''
 }
@@ -2291,13 +2290,13 @@ function concernRowHighlightClasses(concern, alternate = false) {
                                                     ? 'border-rose-300 bg-rose-100 text-rose-900'
                                                     : 'border-rose-300 bg-rose-100 text-rose-900'"
                                                 :title="responseAttentionState(concern) === 'overdue'
-                                                    ? 'The assigned organization has not responded within 4 hours.'
-                                                    : 'The assigned organization’s first response came after the 4-hour target.'"
+                                                    ? 'The assigned organization has not responded within 30 minutes.'
+                                                    : 'The assigned organization’s first response came after the 30-minute target.'"
                                             >
                                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor" class="h-3 w-3" aria-hidden="true">
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75v5.25l3.25 1.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                                                 </svg>
-                                                {{ responseAttentionState(concern) === 'overdue' ? 'Needs attention · No response in 4h' : 'Late response · over 4h' }}
+                                                {{ responseAttentionState(concern) === 'overdue' ? 'Needs attention · No response in 30m' : 'Late response · over 30m' }}
                                             </span>
 
                                             <p class="mt-1 truncate text-sm font-semibold text-slate-800"

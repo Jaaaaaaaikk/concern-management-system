@@ -4,6 +4,7 @@ import { requireRole } from "../../utils/require-auth.js";
 
 import crypto from "crypto";
 import { removeConcernUpload, saveConcernUpload } from "../../utils/concern-uploads.js";
+import { sendConcernCreatedEmail } from "../../utils/concern-email.js";
 import {
   formatActorDisplayName,
   notifyConcernParticipants
@@ -433,6 +434,17 @@ export default defineEventHandler(async (event) => {
      */
 
     await connection.commit();
+
+    void sendConcernCreatedEmail({
+        concernNumber,
+        title,
+        description,
+        priority,
+        organizationName: assignedOrganization.name,
+        creatorName: formatActorDisplayName(currentUser)
+      }).catch((emailError) => {
+        console.error("Failed to send concern email:", emailError);
+      });
 
     return {
       success: true,

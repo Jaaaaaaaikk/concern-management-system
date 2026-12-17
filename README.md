@@ -33,6 +33,13 @@ The migration initially maps each active concern category to every active
 Admin Facilities organization, preserving the existing routing behavior; a
 Superadmin can then adjust each organization's supported categories.
 
+Before enabling 30-minute late-concern reminders, apply
+[`database/migrations/20261218_add_late_concern_email_tracking.sql`](./database/migrations/20261218_add_late_concern_email_tracking.sql)
+to add the delivery tracking columns used by the scheduled checker.
+
+Apply [`database/migrations/20261218_add_late_concern_email_tracking.sql`](./database/migrations/20261218_add_late_concern_email_tracking.sql)
+before deploying the 30-minute late-response email checker.
+
 ## Development Server
 
 Start the development server on `http://localhost:3000`:
@@ -105,6 +112,36 @@ sessions are excluded. Apply
 [`database/migrations/20261015_add_session_retention_index.sql`](./database/migrations/20261015_add_session_retention_index.sql)
 to existing databases to support the cleanup query efficiently. Database backups
 remain the recovery path for records deleted by retention.
+
+### Concern email notifications
+
+New concerns continue to create in-app notifications and also send an email to the
+assigned team. Configure the SMTP settings and team inboxes from
+[.env.example](./.env.example) in the server's private `.env` file or deployment
+environment. SMTP uses STARTTLS on port 587; `SMTP_USER` and `SMTP_PASSWORD` must
+be supplied privately, and `SMTP_FROM` must be an address the SMTP account may send
+as. Set `APP_BASE_URL` to the deployed application URL to include a sign-in hyperlink.
+The Outlook-friendly email includes concern details,
+priority and status, and a clear automated/do-not-reply notice. Never commit `.env`
+or put SMTP credentials in client-side code.
+
+For testing, set `CONCERN_EMAIL_TEST_TO` to the tester's Outlook address. While it is
+non-empty, new-concern messages go only to that address and executive CC is suppressed.
+Clear it after testing to enable department routing.
+
+Production routing matches the assigned organization name: Engineering Department →
+`CONCERN_EMAIL_ENGINEERING`; Safety and Security (SSI) → `CONCERN_EMAIL_EHSS`; ICT
+Department → `CONCERN_EMAIL_ICT`. Only the matching department inbox is placed in To.
+`CONCERN_EMAIL_CC` optionally copies the configured Felcris Centrale executive on
+production notifications for any of these departments. Multiple CC addresses can be
+comma-separated. SMTP failures are logged and do not undo a saved concern.
+
+The assigned organization has 30 minutes to make its first status update or comment.
+If the first response comes after that deadline—or no response has been made—the
+concern is marked late and a single reminder email is sent to its receiving-team inbox
+with the configured executive CC. The late-response flag remains visible after work
+begins, separately from the current workflow status. The checker runs every minute
+and retries after temporary SMTP failures. Test override delivery never CCs executives.
 
 Locally preview production build:
 

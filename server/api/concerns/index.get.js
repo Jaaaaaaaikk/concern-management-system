@@ -344,8 +344,7 @@ export default defineEventHandler(async (event) => {
 
     if (lateResponseFilter && !trashView) {
         conditions.push(`
-            c.status = 'pending'
-            AND c.created_at < DATE_SUB(NOW(), INTERVAL 4 HOUR)
+            c.created_at < DATE_SUB(NOW(), INTERVAL 30 MINUTE)
             AND NOT EXISTS (
                 SELECT 1
                 FROM concern_status_history response_status
@@ -354,7 +353,7 @@ export default defineEventHandler(async (event) => {
                 WHERE response_status.concern_id = c.id
                   AND response_status.new_status <> 'pending'
                   AND response_user.organization_id = c.assigned_organization_id
-                  AND response_status.created_at <= DATE_ADD(c.created_at, INTERVAL 4 HOUR)
+                  AND response_status.created_at <= DATE_ADD(c.created_at, INTERVAL 30 MINUTE)
             )
             AND NOT EXISTS (
                 SELECT 1
@@ -363,7 +362,7 @@ export default defineEventHandler(async (event) => {
                     ON response_user.id = response_comment.user_id
                 WHERE response_comment.concern_id = c.id
                   AND response_user.organization_id = c.assigned_organization_id
-                  AND response_comment.created_at <= DATE_ADD(c.created_at, INTERVAL 4 HOUR)
+                  AND response_comment.created_at <= DATE_ADD(c.created_at, INTERVAL 30 MINUTE)
             )
         `)
     }
