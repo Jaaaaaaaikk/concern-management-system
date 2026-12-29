@@ -126,15 +126,16 @@ priority and status, and a clear automated/do-not-reply notice. Never commit `.e
 or put SMTP credentials in client-side code.
 
 For testing, set `CONCERN_EMAIL_TEST_TO` to the tester's Outlook address. While it is
-non-empty, new-concern messages go only to that address and executive CC is suppressed.
-Clear it after testing to enable department routing.
+non-empty, new-concern messages go only to that address. Clear it after testing to
+enable department routing.
 
 Production routing matches the assigned organization name: Engineering Department →
 `CONCERN_EMAIL_ENGINEERING`; Safety and Security (SSI) → `CONCERN_EMAIL_EHSS`; ICT
-Department → `CONCERN_EMAIL_ICT`. Only the matching department inbox is placed in To.
-`CONCERN_EMAIL_CC` optionally copies the configured Felcris Centrale executive on
-production notifications for any of these departments. Multiple CC addresses can be
-comma-separated. SMTP failures are logged and do not undo a saved concern.
+Department → `CONCERN_EMAIL_ICT`. Only the matching department inbox is placed in To
+for the initial new-concern notification; executives are not copied on that message.
+`CONCERN_EMAIL_CC` is reserved for late-response escalation emails only. Multiple CC
+addresses can be comma-separated. SMTP failures are logged and do not undo a saved
+concern.
 
 The assigned organization has 30 minutes to make its first status update or comment.
 If the first response comes after that deadline—or no response has been made—the

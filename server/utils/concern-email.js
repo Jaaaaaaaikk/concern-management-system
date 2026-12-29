@@ -108,12 +108,6 @@ export async function sendConcernCreatedEmail({
     return false
   }
 
-  // Test delivery is isolated from executives; CC is enabled only on production routing.
-  const cc = testRecipient
-    ? []
-    : [...new Set(parseEmailList(process.env.CONCERN_EMAIL_CC))]
-        .filter(address => address.toLowerCase() !== recipient.toLowerCase())
-
   const signInUrl = getSignInUrl()
   const logoAttachment = await getLogoAttachment()
   const safePriority = String(priority || 'medium').toLowerCase()
@@ -187,7 +181,6 @@ export async function sendConcernCreatedEmail({
   await transport.sendMail({
     from: { name: 'Concern Management System', address: from },
     to: recipient,
-    ...(cc.length > 0 ? { cc } : {}),
     subject,
     text,
     html,
