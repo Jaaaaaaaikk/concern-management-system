@@ -20,6 +20,10 @@ const props = defineProps({
     showOrganization: {
         type: Boolean,
         default: true
+    },
+    compact: {
+        type: Boolean,
+        default: false
     }
 })
 
@@ -208,16 +212,22 @@ async function changePassword() {
     <div
         v-else-if="currentUser"
         class="flex min-w-0 items-center gap-2"
+        :class="props.compact ? 'relative justify-center' : ''"
     >
-        <div class="profile-control-frame relative isolate min-w-0 flex-1 overflow-hidden rounded-xl p-0.5">
+        <div
+            class="profile-control-frame relative isolate min-w-0 overflow-hidden rounded-xl p-0.5"
+            :class="props.compact ? 'w-full overflow-visible' : 'flex-1'"
+        >
         <span class="profile-control-edge" aria-hidden="true"></span>
-        <div class="relative z-10 min-w-0 overflow-hidden rounded-[10px] bg-blue-950 shadow-2xl shadow-black/45">
+        <div class="relative z-10 min-w-0 rounded-[10px] bg-blue-950 shadow-2xl shadow-black/45" :class="props.compact ? 'overflow-visible' : 'overflow-hidden'">
         <button
             type="button"
             data-tour="profile-menu-toggle"
             class="group flex w-full cursor-pointer items-center gap-2.5 bg-linear-to-r from-blue-800 via-blue-900 to-blue-950 px-3 py-3 text-left transition hover:brightness-110 focus:outline-none sm:px-3.5 sm:py-3"
+            :class="props.compact ? 'justify-center px-1.5' : ''"
             :aria-expanded="isExpanded"
             :aria-label="isExpanded ? 'Close account menu' : 'Open account menu'"
+            :title="props.compact ? 'Account menu' : undefined"
             @click="isExpanded = !isExpanded"
         >
             <span class="relative shrink-0 rounded-full group-focus-visible:ring-2 group-focus-visible:ring-blue-300 group-focus-visible:ring-offset-2 group-focus-visible:ring-offset-blue-900">
@@ -231,13 +241,13 @@ async function changePassword() {
                 <span v-if="props.showAvatar" class="absolute bottom-0 right-0 h-3 w-3 rounded-full border-2 border-blue-900 bg-emerald-400"></span>
             </span>
 
-            <span class="min-w-0 flex-1">
+            <span v-if="!props.compact" class="min-w-0 flex-1">
                 <span class="line-clamp-2 whitespace-normal wrap-break-word text-xs font-bold leading-tight text-white sm:text-sm">{{ displayName }}</span>
                 <span class="mt-0.5 block truncate text-[11px] font-semibold text-blue-200 sm:text-xs">{{ roleDisplayName(currentUser?.role_name) }}</span>
                 <span v-if="props.showOrganization && currentUser?.organization_name" class="mt-0.5 block truncate text-[10px] text-blue-100/75 sm:text-[11px]" :title="currentUser.organization_name">{{ currentUser.organization_name }}</span>
             </span>
 
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" class="h-5 w-5 shrink-0 text-blue-100 transition-transform duration-200" :class="isExpanded ? 'rotate-180' : ''" aria-hidden="true">
+            <svg v-if="!props.compact" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.4" stroke="currentColor" class="h-5 w-5 shrink-0 text-blue-100 transition-transform duration-200" :class="isExpanded ? 'rotate-180' : ''" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6" />
             </svg>
         </button>
@@ -250,7 +260,11 @@ async function changePassword() {
             leave-from-class="translate-y-0 opacity-100"
             leave-to-class="-translate-y-1 opacity-0"
         >
-            <div v-show="isExpanded" class="space-y-0.5 bg-blue-950 px-2 py-2 sm:px-2.5 sm:py-2.5">
+            <div
+                v-show="isExpanded"
+                class="space-y-0.5 bg-blue-950 px-2 py-2 sm:px-2.5 sm:py-2.5"
+                :class="props.compact ? 'absolute bottom-0 left-full z-50 ml-3 max-h-[calc(100dvh-2rem)] w-64 max-w-[calc(100vw-6rem)] overflow-y-auto rounded-xl border border-blue-300/20 shadow-2xl' : ''"
+            >
                 <button
                     type="button"
                     data-tour="profile-menu-item"

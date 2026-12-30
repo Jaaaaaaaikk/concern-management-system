@@ -20,29 +20,13 @@ const showEditModal = ref(false)
 const saving = ref(false)
 const updating = ref(false)
 
-const createForm = ref({
-    name: '',
-    organization_type: '',
-    description: '',
-    address: ''
-})
-
-const editForm = ref({
-    name: '',
-    organization_type: '',
-    description: '',
-    address: ''
-})
-
+const createForm = ref({ name: '', organization_type: '', description: '', address: '' })
+const editForm = ref({ name: '', organization_type: '', description: '', address: '' })
 const editingOrganization = ref(null)
 
 const hasOrganizationEditChanges = computed(() => {
     const organization = editingOrganization.value
-
-    if (!organization) {
-        return false
-    }
-
+    if (!organization) return false
     return editForm.value.name !== (organization.name || '') ||
         editForm.value.organization_type !== (organization.organization_type || '') ||
         editForm.value.description !== (organization.description || '') ||
@@ -54,37 +38,16 @@ const pageSize = ref(10)
 const totalOrganizations = ref(0)
 const totalPages = ref(0)
 
-// --------------------------------------------------
-// LOAD CURRENT USER
-// --------------------------------------------------
-
 async function loadCurrentUser() {
-    const response = await $fetch(
-        '/api/auth/me',
-        {
-            cache: 'no-store'
-        }
-    )
-
+    const response = await $fetch('/api/auth/me', { cache: 'no-store' })
     currentUser.value = response.user
 }
 
-
-// --------------------------------------------------
-// LOAD ORGANIZATIONS
-// --------------------------------------------------
-
 async function loadOrganizations() {
-    const response = await $fetch(
-        '/api/organizations',
-        {
-            credentials: 'include',
-            query: {
-                page: currentPage.value,
-                limit: pageSize.value
-            }
-        }
-    )
+    const response = await $fetch('/api/organizations', {
+        credentials: 'include',
+        query: { page: currentPage.value, limit: pageSize.value }
+    })
 
     organizations.value =
         response?.organizations || []
@@ -511,82 +474,11 @@ onMounted(() => {
 
         <MobileNavigation :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
 
-        <!-- Sidebar -->
-
-        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 flex-col bg-blue-950 text-white lg:flex">
-
-            <div class="px-6 py-5">
-
-                <h1 class="text-lg font-bold">
-                    Felcris Centrale
-                </h1>
-
-                <p class="mt-1 text-xs text-slate-400">
-                    Concern Management System
-                </p>
-
-            </div>
-
-
-            <nav class="sidebar-navigation flex-1 space-y-1 px-3 py-4">
-
-                <NuxtLink to="/dashboard"
-                    :class="$route.path === '/dashboard' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="dashboard" />
-                    <span>Dashboard</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/users"
-                    :class="$route.path === '/users' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="users" />
-                    <span>Manage Users</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/organizations"
-                    :class="$route.path === '/organizations' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="organizations" />
-                    <span>Manage Organizations</span>
-                </NuxtLink>
-
-                <NuxtLink to="/concerns"
-                    :class="$route.path === '/concerns' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="concerns" />
-                    <span>Manage Concerns</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/concern-categories"
-                    :class="$route.path === '/concern-categories' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="categories" />
-                    <span>Concern Categories</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/login-history"
-                    :class="$route.path === '/login-history' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="history" />
-                    <span>Login History</span>
-                </NuxtLink>
-
-
-            </nav>
-
-
-            <div class="p-4">
-                <UserProfileControl :current-user="currentUser" @logout="logout"
-                    @profile-updated="updateProfilePhoto" />
-            </div>
-
-        </aside>
-
+        <DesktopSidebar :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
 
         <!-- Main -->
 
-        <main class="flex min-h-screen flex-col lg:ml-64">
+        <main class="desktop-sidebar-main flex min-h-screen flex-col">
 
             <!-- Header -->
 

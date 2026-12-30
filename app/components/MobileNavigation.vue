@@ -77,7 +77,7 @@ onMounted(async () => {
 </script>
 
 <template>
-    <header class="sticky top-0 z-40 border-b border-blue-900/10 bg-white/95 shadow-sm backdrop-blur lg:hidden">
+    <header class="sticky top-0 z-60 border-b border-blue-900/10 bg-white/95 shadow-sm backdrop-blur lg:hidden">
         <div class="flex items-center gap-3 px-4 py-3">
             <div class="min-w-0 flex-1">
                 <p class="truncate text-sm font-bold tracking-wide text-blue-950">Felcris Centrale</p>
@@ -111,7 +111,7 @@ onMounted(async () => {
 
                 <Transition
                     enter-active-class="transition duration-200 ease-out"
-                    enter-from-class="translate-y-2 scale-95 opacity-0"
+                    enter-from-class="translate-y-1 scale-95 opacity-0"
                     enter-to-class="translate-y-0 scale-100 opacity-100"
                     leave-active-class="transition duration-150 ease-in"
                     leave-from-class="translate-y-0 scale-100 opacity-100"
@@ -121,7 +121,7 @@ onMounted(async () => {
                         v-if="isProfileExpanded"
                         data-tour="profile-menu-mobile"
                         id="mobile-profile-details"
-                        class="absolute right-0 top-full z-50 mt-2 w-52 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                        class="absolute right-0 top-full z-70 mt-2 w-52 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
                     >
                         <UserProfileControl
                             :current-user="currentUser"
@@ -156,5 +156,6 @@ onMounted(async () => {
                 <span>{{ link.label }}</span>
             </NuxtLink>
         </nav>
+
     </header>
 </template>

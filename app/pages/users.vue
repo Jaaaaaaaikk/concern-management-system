@@ -906,78 +906,10 @@ onMounted(() => {
 
         <MobileNavigation :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
 
-        <!-- Sidebar -->
-        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 flex-col bg-blue-950 text-white lg:flex">
-
-            <div class="px-6 py-5">
-
-                <h1 class="text-lg font-bold">
-                    Felcris Centrale
-                </h1>
-
-                <p class="mt-1 text-xs text-slate-400">
-                    Concern Management System
-                </p>
-
-            </div>
-
-            <nav class="sidebar-navigation flex-1 space-y-1 px-3 py-4">
-
-                <NuxtLink to="/dashboard"
-                    :class="$route.path === '/dashboard' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="dashboard" />
-                    <span>Dashboard</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/users"
-                    :class="$route.path === '/users' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="users" />
-                    <span>Manage Users</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/organizations"
-                    :class="$route.path === '/organizations' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="organizations" />
-                    <span>Manage Organizations</span>
-                </NuxtLink>
-
-                <NuxtLink to="/concerns"
-                    :class="$route.path === '/concerns' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="concerns" />
-                    <span>Manage Concerns</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/concern-categories"
-                    :class="$route.path === '/concern-categories' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="categories" />
-                    <span>Concern Categories</span>
-                </NuxtLink>
-
-
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/login-history"
-                    :class="$route.path === '/login-history' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="history" />
-                    <span>Login History</span>
-                </NuxtLink>
-
-            </nav>
-
-            <div class="p-4">
-                <UserProfileControl :current-user="currentUser" @logout="logout"
-                    @profile-updated="updateProfilePhoto" />
-            </div>
-
-        </aside>
+        <DesktopSidebar :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
 
         <!-- Main Content -->
-        <main class="flex min-h-screen flex-col lg:ml-64">
+        <main class="desktop-sidebar-main flex min-h-screen flex-col">
 
             <div :class="[
                 'w-full transition-[transform,opacity,background-color,box-shadow] duration-300 ease-out lg:backdrop-blur-md',
@@ -1078,7 +1010,7 @@ onMounted(() => {
                     </div>
 
                     <!-- Table -->
-                    <div class="hidden md:block">
+                    <div class="hidden 2xl:block">
 
                         <table class="w-full table-fixed text-left">
 
@@ -1255,7 +1187,7 @@ onMounted(() => {
                     </div>
 
                     <!-- Compact touch-friendly user cards -->
-                    <div v-if="!loading && users.length" class="space-y-3 p-3 md:hidden">
+                    <div v-if="!loading && users.length" class="space-y-3 p-3 2xl:hidden">
                         <button v-for="user in users" :key="user.id" type="button" @click="openEditModal(user)"
                             :disabled="!canEditUser(user)"
                             class="w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition focus:outline-none focus:ring-2 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-75 enabled:cursor-pointer enabled:hover:border-blue-300 enabled:hover:bg-blue-50/40">

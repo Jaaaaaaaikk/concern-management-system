@@ -50,14 +50,16 @@ async function login() {
         showToast('You have signed in successfully.')
         await navigateTo('/dashboard')
     } catch (error) {
-        if (error?.statusCode === 403) {
+        const statusCode = error?.statusCode ?? error?.response?.status
+        const statusMessage = error?.data?.statusMessage || error?.data?.message
+
+        if (statusCode === 403 && statusMessage === 'Your account is not active.') {
             await navigateTo('/account-deactivated')
             return
         }
 
         showToast(
-            error?.data?.statusMessage ||
-            error?.data?.message ||
+            statusMessage ||
             'Login failed. Please check your username and password.',
             'error'
         )

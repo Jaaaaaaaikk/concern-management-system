@@ -468,66 +468,9 @@ onMounted(loadData)
             :deletion-rows="deletionAuditRows"
             @close="showDeletionAuditModal = false"
         />
-        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 flex-col bg-blue-950 text-white lg:flex">
-            <div class="px-6 py-5">
-                <div>
-                    <h1 class="text-lg font-bold text-white">Felcris Centrale</h1>
-                    <p class="mt-1 text-xs text-blue-100/80">Concern Management System</p>
-                </div>
-            </div>
+        <DesktopSidebar :current-user="currentUser" @logout="logout" />
 
-            <nav class="sidebar-navigation flex-1 space-y-1 px-3 py-4">
-                <NuxtLink to="/dashboard"
-                    :class="$route.path === '/dashboard' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="dashboard" />
-                    <span>Dashboard</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/users"
-                    :class="$route.path === '/users' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="users" />
-                    <span>Manage Users</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/organizations"
-                    :class="$route.path === '/organizations' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="organizations" />
-                    <span>Manage Organizations</span>
-                </NuxtLink>
-
-                <NuxtLink to="/concerns"
-                    :class="$route.path === '/concerns' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="concerns" />
-                    <span>Manage Concerns</span>
-                </NuxtLink>
-
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/concern-categories"
-                    :class="$route.path === '/concern-categories' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="categories" />
-                    <span>Concern Categories</span>
-                </NuxtLink>
-
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/login-history"
-                    :class="$route.path === '/login-history' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'"
-                    class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium">
-                    <NavIcon name="history" />
-                    <span>Login History</span>
-                </NuxtLink>
-
-            </nav>
-
-            <div class="p-4">
-                <UserProfileControl :current-user="currentUser" @logout="logout" />
-            </div>
-        </aside>
-
-        <main class="flex min-h-screen flex-col lg:ml-64">
+        <main class="desktop-sidebar-main flex min-h-screen flex-col">
             <MobileNavigation :current-user="currentUser" @logout="logout" />
 
             <header :class="[

@@ -201,6 +201,17 @@ button[aria-label^="Close"]:hover:not(:disabled) {
 	transition: transform 180ms ease, color 180ms ease, background-color 180ms ease;
 }
 
+.desktop-sidebar {
+	transition: width 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (min-width: 1024px) {
+	.desktop-sidebar-main {
+		margin-left: var(--desktop-sidebar-width, 16rem);
+		transition: margin-left 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+}
+
 .sidebar-navigation > a:hover,
 .mobile-navigation > a:hover {
 	z-index: 1;
@@ -209,7 +220,9 @@ button[aria-label^="Close"]:hover:not(:disabled) {
 
 @media (prefers-reduced-motion: reduce) {
 	.sidebar-navigation > a,
-	.mobile-navigation > a {
+	.mobile-navigation > a,
+	.desktop-sidebar,
+	.desktop-sidebar-main {
 		transition: none;
 	}
 

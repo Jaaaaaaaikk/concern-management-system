@@ -23,10 +23,7 @@ const errorMessage = ref('')
 const form = ref({ name: '', description: '', organization_id: '' })
 
 const categoryModalMode = computed(() => categoryToEdit.value ? 'edit' : 'create')
-
-const activeCount = computed(() =>
-    categories.value.filter(category => category.status === 'active').length
-)
+const activeCount = computed(() => categories.value.filter(category => category.status === 'active').length)
 
 async function loadData() {
     loading.value = true
@@ -42,10 +39,7 @@ async function loadData() {
             return
         }
 
-        await Promise.all([
-            loadCategories(),
-            loadOrganizations()
-        ])
+        await Promise.all([loadCategories(), loadOrganizations()])
     } catch (error) {
         errorMessage.value = error?.data?.statusMessage || 'Failed to load concern categories.'
     } finally {
@@ -80,7 +74,6 @@ function closeCreateModal() {
 
 async function saveCategory() {
     if (saving.value) return
-
     saving.value = true
 
     try {
@@ -202,24 +195,9 @@ onMounted(loadData)
 <template>
     <div class="min-h-screen bg-slate-100">
         <MobileNavigation :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
+        <DesktopSidebar :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" />
 
-        <aside class="fixed inset-y-0 left-0 z-40 hidden h-screen w-64 flex-col bg-blue-950 text-white lg:flex">
-            <div class="px-6 py-5">
-                <h1 class="text-lg font-bold">Felcris Centrale</h1>
-                <p class="mt-1 text-xs text-slate-400">Concern Management System</p>
-            </div>
-            <nav class="sidebar-navigation flex-1 space-y-1 overflow-y-auto px-3 py-4">
-                <NuxtLink to="/dashboard" :class="$route.path === '/dashboard' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="dashboard" /><span>Dashboard</span></NuxtLink>
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/users" :class="$route.path === '/users' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="users" /><span>Manage Users</span></NuxtLink>
-                <NuxtLink v-if="['superadmin', 'system_admin'].includes(currentUser?.role_name)" to="/organizations" :class="$route.path === '/organizations' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="organizations" /><span>Manage Organizations</span></NuxtLink>
-                <NuxtLink to="/concerns" :class="$route.path === '/concerns' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="concerns" /><span>Manage Concerns</span></NuxtLink>
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/concern-categories" :class="$route.path === '/concern-categories' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="categories" /><span>Concern Categories</span></NuxtLink>
-                <NuxtLink v-if="currentUser?.role_name === 'superadmin'" to="/login-history" :class="$route.path === '/login-history' ? 'bg-blue-800 text-white' : 'text-blue-100/80 transition hover:bg-white hover:text-black'" class="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium"><NavIcon name="history" /><span>Login History</span></NuxtLink>
-            </nav>
-            <div class="p-4"><UserProfileControl :current-user="currentUser" @logout="logout" @profile-updated="updateProfilePhoto" /></div>
-        </aside>
-
-        <main class="flex min-h-screen flex-col lg:ml-64">
+        <main class="desktop-sidebar-main flex min-h-screen flex-col">
             <header :class="['border-b border-slate-200 px-4 py-5 backdrop-blur-md transition-[transform,opacity,background-color,box-shadow,padding] duration-300 ease-out sm:px-6 lg:px-8', isHeaderSticky ? 'lg:sticky lg:top-0 lg:z-30 lg:-translate-y-1 lg:py-3 bg-white/30 shadow-md' : 'translate-y-0 bg-white/30 shadow-sm']">
                 <div class="flex flex-row items-center justify-between gap-3">
                     <div>
