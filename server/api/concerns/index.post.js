@@ -5,6 +5,7 @@ import { requireRole } from "../../utils/require-auth.js";
 import crypto from "crypto";
 import { removeConcernUpload, saveConcernUpload } from "../../utils/concern-uploads.js";
 import { sendConcernCreatedEmail } from "../../utils/concern-email.js";
+import { readLimitedMultipartFormData } from "../../utils/multipart-limits.js";
 import {
   formatActorDisplayName,
   notifyConcernParticipants
@@ -17,7 +18,7 @@ export default defineEventHandler(async (event) => {
    * Read multipart form data.
    */
 
-  const parts = await readMultipartFormData(event);
+  const parts = await readLimitedMultipartFormData(event);
 
   if (!parts) {
     throw createError({

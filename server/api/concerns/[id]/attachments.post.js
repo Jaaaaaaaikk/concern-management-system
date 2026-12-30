@@ -3,6 +3,7 @@ import path from "node:path";
 import db from "../../../utils/db.js";
 import { removeConcernUpload, saveConcernUpload } from "../../../utils/concern-uploads.js";
 import { requireAuth } from "../../../utils/require-auth.js";
+import { readLimitedMultipartFormData } from "../../../utils/multipart-limits.js";
 
 export default defineEventHandler(async (event) => {
   const currentUser = await requireAuth(event);
@@ -69,7 +70,7 @@ export default defineEventHandler(async (event) => {
     });
   }
 
-  const formData = await readMultipartFormData(event);
+  const formData = await readLimitedMultipartFormData(event);
 
   if (!formData || formData.length === 0) {
     throw createError({

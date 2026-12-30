@@ -1,8 +1,10 @@
+import crypto from "node:crypto";
+import path from "node:path";
 import db from "../../../utils/db.js";
 import { requireAuth } from "../../../utils/require-auth.js";
-import { readMultipartFormData } from "h3";
 
-import { saveConcernUpload } from "../../../utils/concern-uploads.js";
+import { removeConcernUpload, saveConcernUpload } from "../../../utils/concern-uploads.js";
+import { readLimitedMultipartFormData } from "../../../utils/multipart-limits.js";
 import {
   formatActorDisplayName,
   notifyConcernParticipants,
@@ -28,7 +30,7 @@ export default defineEventHandler(async (event) => {
    * - images only
    * - text + multiple images
    */
-  const formData = await readMultipartFormData(event);
+  const formData = await readLimitedMultipartFormData(event);
 
   if (!formData) {
     throw createError({
@@ -176,36 +178,9 @@ export default defineEventHandler(async (event) => {
   }
 
   /*
-   * Insert comment.
-   */
-  const [result] = await db.query(
-    `
-      INSERT INTO concern_comments (
-          concern_id,
-          user_id,
-          comment
-      )
-      VALUES (?, ?, ?)
-    `,
-    [concernId, currentUser.id, comment],
-  );
-
-  const commentId = result.insertId;
-
-  /*
-   * Attachment upload directory.
-   */
-  const savedAttachments = [];
-
-  /*
-   * Allowed image types.
+   * Validate every image before database or filesystem changes.
    */
   const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-
-  /*
-   * Maximum size per image:
-   * 5 MB
-   */
   const maxFileSize = 5 * 1024 * 1024;
 
   for (const file of imageFiles) {
@@ -222,64 +197,96 @@ export default defineEventHandler(async (event) => {
         statusMessage: `Image is too large: ${file.filename}. Maximum size is 5 MB.`,
       });
     }
-
-    const originalName = file.filename;
-
-    const extension = originalName.includes(".")
-      ? originalName.substring(originalName.lastIndexOf("."))
-      : "";
-
-    const uniqueName = `comment-${commentId}-${Date.now()}-${Math.random()
-      .toString(16)
-      .slice(2)}${extension}`;
-
-    await saveConcernUpload(uniqueName, file.data);
-
-    const databasePath = `/uploads/concerns/${uniqueName}`;
-
-    const [attachmentResult] = await db.query(
-      `
-        INSERT INTO concern_attachments (
-            concern_id,
-            comment_id,
-            uploaded_by,
-            file_name,
-            file_path,
-            file_type,
-            file_size
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-      `,
-      [
-        concernId,
-        commentId,
-        currentUser.id,
-        originalName,
-        databasePath,
-        file.type,
-        file.data.length,
-      ],
-    );
-
-    savedAttachments.push({
-      id: attachmentResult.insertId,
-      file_name: originalName,
-      file_path: `/api/concerns/${concernId}/attachments/${attachmentResult.insertId}`,
-      file_type: file.type,
-      file_size: file.data.length,
-    });
   }
 
+  const connection = await db.getConnection();
+  const savedFilePaths = [];
+  const savedAttachments = [];
+  let commentId;
+
   try {
-    await notifyConcernParticipants(db, {
+    await connection.beginTransaction();
+
+    const [result] = await connection.query(
+      `
+        INSERT INTO concern_comments (
+            concern_id,
+            user_id,
+            comment
+        )
+        VALUES (?, ?, ?)
+      `,
+      [concernId, currentUser.id, comment],
+    );
+    commentId = result.insertId;
+
+    for (const file of imageFiles) {
+      const extensionByType = {
+        "image/jpeg": ".jpg",
+        "image/png": ".png",
+        "image/gif": ".gif",
+        "image/webp": ".webp",
+      };
+      const originalName = path.basename(String(file.filename || "image"));
+      const uniqueName = `comment-${commentId}-${crypto.randomBytes(16).toString("hex")}${extensionByType[file.type]}`;
+
+      await saveConcernUpload(uniqueName, file.data);
+      const databasePath = `/uploads/concerns/${uniqueName}`;
+      savedFilePaths.push(databasePath);
+
+      const [attachmentResult] = await connection.query(
+        `
+          INSERT INTO concern_attachments (
+              concern_id,
+              comment_id,
+              uploaded_by,
+              file_name,
+              file_path,
+              file_type,
+              file_size
+          )
+          VALUES (?, ?, ?, ?, ?, ?, ?)
+        `,
+        [concernId, commentId, currentUser.id, originalName, databasePath, file.type, file.data.length],
+      );
+
+      savedAttachments.push({
+        id: attachmentResult.insertId,
+        file_name: originalName,
+        file_path: `/api/concerns/${concernId}/attachments/${attachmentResult.insertId}`,
+        file_type: file.type,
+        file_size: file.data.length,
+      });
+    }
+
+    await notifyConcernParticipants(connection, {
       concernId,
       actorUserId: currentUser.id,
       eventType: "concern_comment_added",
       title: "New concern comment",
       message: `${formatActorDisplayName(currentUser)} added a comment to ${concern.concern_number}.`
     });
-  } catch (notificationError) {
-    console.error('Failed to create concern comment notifications:', notificationError);
+
+    await connection.commit();
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch (rollbackError) {
+      console.error("Failed to roll back comment upload transaction:", rollbackError);
+    }
+
+    for (const filePath of savedFilePaths) {
+      try {
+        await removeConcernUpload(filePath);
+      } catch (cleanupError) {
+        console.error("Failed to remove comment attachment after rollback:", cleanupError);
+      }
+    }
+
+    console.error("Failed to save concern comment:", error);
+    throw createError({ statusCode: 500, statusMessage: "Failed to save the comment and attachments." });
+  } finally {
+    connection.release();
   }
 
   return {

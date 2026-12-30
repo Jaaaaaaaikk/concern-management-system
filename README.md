@@ -33,6 +33,10 @@ The migration initially maps each active concern category to every active
 Admin Facilities organization, preserving the existing routing behavior; a
 Superadmin can then adjust each organization's supported categories.
 
+Apply [`database/migrations/20261218_add_late_concern_email_tracking.sql`](./database/migrations/20261218_add_late_concern_email_tracking.sql)
+and [`database/migrations/20261230_add_login_rate_limit_buckets.sql`](./database/migrations/20261230_add_login_rate_limit_buckets.sql)
+to existing databases before deploying the late-email scheduler and login limiter.
+
 Before enabling 30-minute late-concern reminders, apply
 [`database/migrations/20261218_add_late_concern_email_tracking.sql`](./database/migrations/20261218_add_late_concern_email_tracking.sql)
 to add the delivery tracking columns used by the scheduled checker.
@@ -143,6 +147,33 @@ concern is marked late and a single reminder email is sent to its receiving-team
 with the configured executive CC. The late-response flag remains visible after work
 begins, separately from the current workflow status. The checker runs every minute
 and retries after temporary SMTP failures. Test override delivery never CCs executives.
+
+### Production security and capacity notes
+
+- Login failures are rate-limited in MySQL per account and source address for a
+	15-minute window. Apply the login-rate-limit migration before deployment. Behind
+	local Apache, set `TRUSTED_PROXY_IPS` to the exact loopback address Node sees for
+	Apache. The app uses `X-Forwarded-For` only for those trusted peers; keep Node
+	loopback-only and ensure Apache replaces/sanitizes forwarding headers.
+- For this Apache reverse-proxy deployment, set the VM's private `.env` to
+	`NITRO_HOST=127.0.0.1` and `NITRO_PORT=3000`; do not expose the Nuxt listener
+	directly to the network or bind it to Apache's port 80/443.
+- Unsafe `/api/*` requests must include an `Origin` or `Referer` matching
+	`APP_BASE_URL`. Add any additional trusted browser origins to the comma-separated
+	`APP_ALLOWED_ORIGINS`. Localhost origins are allowed only outside production.
+- Multipart handlers enforce aggregate request limits, file-count and per-file
+	limits, field limits, and image signatures. H3 buffers multipart bodies before
+	parsing, so configure `LimitRequestBody 28311552` in Apache's HTTPS virtual host
+	that proxies to Nuxt. This also caps chunked requests at ingress. Back up Apache
+	configuration and validate/restart it with the VM administrator.
+- This deployment assumes one VM and persistent local upload storage. Before adding
+	app replicas, move uploads to shared durable storage and move schedules to one
+	worker or shared coordination. Late-email delivery is at-least-once if the process
+	fails after SMTP accepts a message but before MySQL records success.
+- The MySQL pool bounds its pending waiter queue. Before increasing app instances or
+	data volume, load-test representative traffic, inspect `EXPLAIN` for slow queries
+	against the production schema, and add indexes only when plans and measurements
+	justify them. Verify backups and restores regularly.
 
 Locally preview production build:
 

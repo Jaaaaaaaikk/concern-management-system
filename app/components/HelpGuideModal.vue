@@ -359,7 +359,6 @@ watch(isHelpAvailable, (available) => {
     <div class="contents">
         <InteractiveHelpTour
             v-model:active="isInteractiveTourActive"
-            :current-user="props.currentUser"
             :steps="guideSteps"
         />
 

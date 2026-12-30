@@ -1,4 +1,15 @@
 <script setup>
+useHead({
+  title: 'Felcris Centrale | Concern Management System',
+  link: [
+    {
+      rel: 'icon',
+      type: 'image/jpeg',
+      href: '/images/Felcriscentrale-Logo-for-title.jpeg'
+    }
+  ]
+})
+
 const isNavigating = ref(false)
 const isSessionRevoked = ref(false)
 const revokedProgress = ref(0)

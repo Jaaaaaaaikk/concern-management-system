@@ -4,6 +4,7 @@ import { unlink } from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 import { saveConcernUpload } from "../../../utils/concern-uploads.js";
+import { readLimitedMultipartFormData } from "../../../utils/multipart-limits.js";
 import {
   formatActorDisplayName,
   notifyConcernParticipants
@@ -32,7 +33,7 @@ export default defineEventHandler(async (event) => {
    * ---------------------------------------------------------
    */
 
-  const parts = await readMultipartFormData(event);
+  const parts = await readLimitedMultipartFormData(event);
 
   if (!parts) {
     throw createError({

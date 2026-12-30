@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { readMultipartFormData } from 'h3'
+import { readLimitedMultipartFormData } from '../../../utils/multipart-limits.js'
 import db from '../../../utils/db.js'
 import { removeProfilePhoto, saveProfilePhoto } from '../../../utils/profile-photos.js'
 import { requireAuth } from '../../../utils/require-auth.js'
@@ -60,7 +60,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const formData = await readMultipartFormData(event)
+  const formData = await readLimitedMultipartFormData(event, {
+    maxRequestBytes: 3 * 1024 * 1024,
+    maxFiles: 1,
+    maxFileBytes: 2 * 1024 * 1024,
+    maxFieldBytes: 64 * 1024
+  })
 
   if (!formData) {
     throw createError({

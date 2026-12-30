@@ -9,7 +9,9 @@ const pool = mysql.createPool({
 
   waitForConnections: true,
   connectionLimit: 10,
-  queueLimit: 0
+  // Fail requests promptly under sustained overload instead of accumulating an
+  // unbounded in-memory waiter queue. Tune alongside the DB server connection cap.
+  queueLimit: 100
 })
 
 export default pool
