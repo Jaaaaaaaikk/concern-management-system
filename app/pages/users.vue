@@ -911,52 +911,27 @@ onMounted(() => {
         <!-- Main Content -->
         <main class="desktop-sidebar-main flex min-h-screen flex-col">
 
-            <div :class="[
-                'w-full transition-[transform,opacity,background-color,box-shadow] duration-300 ease-out lg:backdrop-blur-md',
+            <header :class="[
+                'border-b border-slate-300 bg-white/30 px-4 py-5 backdrop-blur-md transition-[transform,opacity,background-color,box-shadow,padding] duration-300 ease-out sm:px-6 lg:px-8',
                 isHeaderSticky
-                    ? 'lg:sticky lg:top-0 lg:z-30 lg:-translate-y-1 lg:bg-white/30 lg:shadow-md'
-                    : 'translate-y-0'
+                    ? 'lg:sticky lg:top-0 lg:z-30 lg:-translate-y-1 lg:py-3 bg-white/30 shadow-md'
+                    : 'translate-y-0 bg-white/30 shadow-sm'
             ]">
-
-                <div :class="[
-                    'mx-auto w-full max-w-[1600px] px-4 transition-[padding] duration-300 sm:px-6 lg:px-8',
-                    isHeaderSticky ? 'py-6 sm:py-8 lg:py-3' : 'py-6 sm:py-8'
-                ]">
-
-                    <!-- Header -->
-                    <div class="mb-7 flex min-h-16 flex-row items-center justify-between gap-3 sm:flex-row sm:items-center sm:justify-between">
-
-                        <div>
-
-                            <h2 class="text-xl font-semibold text-slate-900">
-                                Users
-                            </h2>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Manage system users and their roles.
-                            </p>
-
-                        </div>
-
-                        <button type="button" data-tour="users-add" @click="openCreateModal"
-                            aria-label="Add user"
-                            class="primary-action-button inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-linear-to-r from-emerald-600 to-teal-600 p-0 text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:from-emerald-700 hover:to-teal-700 hover:shadow-lg hover:shadow-emerald-950/25 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 motion-reduce:transition-none sm:h-auto sm:w-auto sm:gap-2 sm:px-5 sm:py-3">
-
-                            <span class="text-lg leading-none" aria-hidden="true">
-                                +
-                            </span>
-
-                            <span class="hidden sm:inline">Add User</span>
-
-                        </button>
-
+                <div class="flex min-h-16 flex-row items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-semibold text-slate-900">Users</h2>
+                        <p class="mt-1 text-sm text-slate-500">Manage system users and their roles.</p>
                     </div>
-
+                    <button type="button" data-tour="users-add" @click="openCreateModal"
+                        aria-label="Add user"
+                        class="primary-action-button inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-linear-to-r from-emerald-600 to-teal-600 p-0 text-sm font-semibold text-white shadow-md shadow-emerald-950/15 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.03] hover:from-emerald-700 hover:to-teal-700 hover:shadow-lg hover:shadow-emerald-950/25 active:translate-y-0 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-200 motion-reduce:transition-none sm:h-auto sm:w-auto sm:gap-2 sm:px-5 sm:py-3">
+                        <span class="text-lg leading-none" aria-hidden="true">+</span>
+                        <span class="hidden sm:inline">Add User</span>
+                    </button>
                 </div>
+            </header>
 
-            </div>
-
-            <div class="mx-auto w-full max-w-[1600px] px-4 pb-6 sm:px-6 sm:pb-8">
+            <div class="mx-auto w-full max-w-[1600px] px-4 pt-4 pb-6 sm:px-6 sm:pt-8 sm:pb-8">
 
                 <!-- Error -->
                 <div v-if="errorMessage"

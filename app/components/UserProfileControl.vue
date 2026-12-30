@@ -215,16 +215,16 @@ async function changePassword() {
         :class="props.compact ? 'relative justify-center' : ''"
     >
         <div
-            class="profile-control-frame relative isolate min-w-0 overflow-hidden rounded-xl p-0.5"
-            :class="props.compact ? 'w-full overflow-visible' : 'flex-1'"
+            class="relative isolate min-w-0"
+            :class="props.compact ? 'w-full overflow-visible' : 'profile-control-frame flex-1 overflow-hidden rounded-xl p-0.5'"
         >
-        <span class="profile-control-edge" aria-hidden="true"></span>
-        <div class="relative z-10 min-w-0 rounded-[10px] bg-blue-950 shadow-2xl shadow-black/45" :class="props.compact ? 'overflow-visible' : 'overflow-hidden'">
+        <span v-if="!props.compact" class="profile-control-edge" aria-hidden="true"></span>
+        <div class="relative z-10 min-w-0" :class="props.compact ? 'overflow-visible' : 'overflow-hidden rounded-[10px] bg-blue-950 shadow-2xl shadow-black/45'">
         <button
             type="button"
             data-tour="profile-menu-toggle"
-            class="group flex w-full cursor-pointer items-center gap-2.5 bg-linear-to-r from-blue-800 via-blue-900 to-blue-950 px-3 py-3 text-left transition hover:brightness-110 focus:outline-none sm:px-3.5 sm:py-3"
-            :class="props.compact ? 'justify-center px-1.5' : ''"
+            class="group flex w-full cursor-pointer items-center gap-2.5 text-left transition focus:outline-none"
+            :class="props.compact ? 'justify-center rounded-full px-0 py-0' : 'bg-linear-to-r from-blue-800 via-blue-900 to-blue-950 px-3 py-3 hover:brightness-110 sm:px-3.5 sm:py-3'"
             :aria-expanded="isExpanded"
             :aria-label="isExpanded ? 'Close account menu' : 'Open account menu'"
             :title="props.compact ? 'Account menu' : undefined"

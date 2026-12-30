@@ -91,23 +91,66 @@ watch(isCollapsed, (collapsed) => {
         @logout="emit('logout')"
         @profile-updated="emit('profile-updated', $event)"
       />
-
-      <div class="mt-3 border-t border-blue-200/15 pt-3">
-        <button
-          type="button"
-          class="sidebar-toggle group inline-flex min-h-10 w-full cursor-pointer items-center rounded-lg text-blue-100/80 transition duration-200 hover:bg-white/10 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
-          :class="isCollapsed ? 'justify-center px-0' : 'gap-3 px-2'"
-          :aria-label="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
-          :aria-expanded="!isCollapsed"
-          :title="isCollapsed ? 'Expand sidebar' : undefined"
-          @click="toggleSidebar"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:scale-110 group-active:scale-95" :class="isCollapsed ? 'rotate-180' : ''" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14.25 5.25 7.5 12l6.75 6.75M16.5 5.25 9.75 12l6.75 6.75" />
-          </svg>
-          <span v-if="!isCollapsed" class="text-xs font-semibold">Collapse sidebar</span>
-        </button>
-      </div>
     </div>
+
+    <button
+      type="button"
+      class="sidebar-toggle group absolute right-0 top-1/2 z-50 flex h-10 w-10 -translate-y-1/2 translate-x-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white text-black shadow-lg shadow-slate-950/20 transition duration-200 hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-950"
+      :aria-label="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+      :aria-expanded="!isCollapsed"
+      :title="isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+      @click="toggleSidebar"
+    >
+      <span class="sidebar-toggle-arrow flex items-center justify-center" :class="isCollapsed ? 'nudge-right' : 'nudge-left'">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          class="h-4 w-4 shrink-0 text-black transition-transform duration-200"
+          :class="isCollapsed ? 'rotate-180' : ''"
+          aria-hidden="true"
+        >
+          <path stroke-linecap="round" stroke-linejoin="round" d="m14.5 5.5-6.5 6.5 6.5 6.5" />
+        </svg>
+      </span>
+    </button>
   </aside>
 </template>
+
+<style scoped>
+@keyframes sidebar-nudge-left {
+  0%, 72%, 100% { transform: translateX(0); }
+  78%, 86% { transform: translateX(-3px); }
+}
+
+@keyframes sidebar-nudge-right {
+  0%, 72%, 100% { transform: translateX(0); }
+  78%, 86% { transform: translateX(3px); }
+}
+
+.sidebar-toggle-arrow.nudge-left {
+  animation: sidebar-nudge-left 2s ease-in-out infinite;
+}
+
+.sidebar-toggle-arrow.nudge-right {
+  animation: sidebar-nudge-right 2s ease-in-out infinite;
+}
+
+.sidebar-toggle:hover .sidebar-toggle-arrow.nudge-left {
+  animation: none;
+  transform: translateX(-4px);
+}
+
+.sidebar-toggle:hover .sidebar-toggle-arrow.nudge-right {
+  animation: none;
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-toggle-arrow {
+    animation: none !important;
+  }
+}
+</style>

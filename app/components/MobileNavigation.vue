@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { roleDisplayName } from '~/composables/useRoleLabel'
 
 const props = defineProps({
@@ -12,6 +12,7 @@ const props = defineProps({
 const emit = defineEmits(['logout', 'profile-updated'])
 const route = useRoute()
 const isProfileExpanded = ref(false)
+const profileRoot = ref(null)
 const navigationScroller = ref(null)
 const savedNavigationScroll = useState('mobile-navigation-scroll-left', () => 0)
 
@@ -65,9 +66,24 @@ function scrollActiveLinkIntoView(behavior = 'smooth') {
     })
 }
 
+function handleDocumentPointerDown(event) {
+    if (isProfileExpanded.value && !profileRoot.value?.contains(event.target)) {
+        isProfileExpanded.value = false
+    }
+}
+
 watch(() => route.path, async () => {
+    isProfileExpanded.value = false
     await nextTick()
     scrollActiveLinkIntoView()
+})
+
+onMounted(() => {
+    document.addEventListener('pointerdown', handleDocumentPointerDown)
+})
+
+onBeforeUnmount(() => {
+    document.removeEventListener('pointerdown', handleDocumentPointerDown)
 })
 
 onMounted(async () => {
@@ -83,7 +99,7 @@ onMounted(async () => {
                 <p class="truncate text-sm font-bold tracking-wide text-blue-950">Felcris Centrale</p>
                 <p class="text-xs text-slate-500">Concern Management System</p>
             </div>
-            <div v-if="currentUser" class="relative shrink-0" @keydown.esc="isProfileExpanded = false">
+            <div v-if="currentUser" ref="profileRoot" class="relative shrink-0" @keydown.esc="isProfileExpanded = false">
                 <button
                     type="button"
                     data-tour="profile-menu-toggle"
@@ -121,7 +137,7 @@ onMounted(async () => {
                         v-if="isProfileExpanded"
                         data-tour="profile-menu-mobile"
                         id="mobile-profile-details"
-                        class="absolute right-0 top-full z-70 mt-2 w-52 max-w-[calc(100vw-1.5rem)] origin-top-right rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
+                        class="absolute right-0 top-full z-70 mt-2 max-h-[calc(100dvh-7rem)] w-52 max-w-[calc(100vw-1.5rem)] origin-top-right overflow-y-auto rounded-xl border border-slate-200 bg-white p-2 shadow-xl"
                     >
                         <UserProfileControl
                             :current-user="currentUser"

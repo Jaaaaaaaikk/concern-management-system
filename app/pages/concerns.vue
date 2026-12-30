@@ -1639,18 +1639,14 @@ function concernRowHighlightClasses(concern, alternate = false) {
 
             <!-- Header -->
 
-            <div :class="[
-                'w-full transition-[transform,opacity,background-color,box-shadow] duration-300 ease-out',
+            <header :class="[
+                'border-b border-slate-200 px-4 py-5 backdrop-blur-md transition-[transform,opacity,background-color,box-shadow,padding] duration-300 ease-out sm:px-6 lg:px-8',
                 isHeaderSticky
-                    ? 'lg:sticky lg:top-0 lg:z-30 lg:-translate-y-1 lg:bg-white/30 lg:shadow-md lg:backdrop-blur-md'
-                    : 'translate-y-0'
+                    ? 'lg:sticky lg:top-0 lg:z-30 lg:-translate-y-1 lg:py-3 bg-white/30 shadow-md'
+                    : 'translate-y-0 bg-white/30 shadow-sm'
             ]">
 
-                <div :class="[
-                    'mx-auto flex w-full max-w-[1600px] flex-col gap-4 px-4 transition-[padding] duration-300 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8',
-                    isHeaderSticky ? 'py-6 sm:py-8 lg:py-3' : 'py-6 sm:py-8'
-                ]">
-
+                <div class="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div class="flex min-w-0 items-start justify-between gap-3">
                         <div class="min-w-0">
                         <h2 class="text-xl font-semibold text-slate-900">
@@ -1687,7 +1683,7 @@ function concernRowHighlightClasses(concern, alternate = false) {
 
                 </div>
 
-            </div>
+            </header>
 
             <div class="mx-auto w-full max-w-[1600px] px-4 pt-1 pb-6 sm:px-6 sm:pt-2 sm:pb-8">
 
@@ -2622,7 +2618,7 @@ function concernRowHighlightClasses(concern, alternate = false) {
 
                         <div class="border-b border-slate-100 px-6 py-5">
 
-                            <div class="flex items-start gap-4">
+                            <div class="flex itemsstart gap-4">
 
                                 <div
                                     class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-green-50 text-green-600">
@@ -2631,9 +2627,7 @@ function concernRowHighlightClasses(concern, alternate = false) {
                                         stroke-width="1.8" stroke="currentColor" class="h-6 w-6">
 
                                         <path stroke-linecap="round" stroke-linejoin="round"
-                                            d="M12 3v12m0 0 4-4m-4 4-4-4" />
-
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 21h14" />
+                                            d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14" />
 
                                     </svg>
 
